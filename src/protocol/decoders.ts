@@ -3,6 +3,8 @@ const n=(v:string|undefined,f=0)=>{const x=Number(v);return Number.isFinite(x)?x
 const j=(v:string|undefined):unknown=>{if(!v)return{};try{return JSON.parse(v)}catch{return{text:v}}};
 const o=(e:[string,unknown][])=>Object.fromEntries(e.filter(([,v])=>v!==undefined&&v!==''));
 const userIdLike=(v:string|undefined)=>Boolean(v&&/^[A-Za-z0-9_-]{1,64}$/.test(v));
+/** Opcode 4 repeats (id, nickname, flags). Extra logins of one account carry an "(n)" id suffix. */
+const userList=(a:string[])=>{const out:{id:string;nickname:string;flags?:string}[]=[];for(let i=0;i<a.length;i+=3)if(a[i])out.push({id:a[i].replace(/\(\d+\)$/,''),nickname:a[i+1]??'',flags:a[i+2]});return out};
 type Obj=Record<string,unknown>;
 const obj=(v:unknown):Obj|undefined=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Obj:undefined;
 const parseObj=(v:string|undefined):Obj|undefined=>{if(!v)return;try{return obj(JSON.parse(v))}catch{return}};
@@ -30,7 +32,7 @@ export function decodePacket(streamerId:string,p:ParsedPacket,source:'native'|'r
   case 1:e.payload=o([['userId',a[0]],['syn',a[1]]]);break;
   case 2:e.payload=o([['chatNo',a[0]],['bjId',a[1]],['maxSubBjCount',n(a[2])],['familyNickname',a[3]],['userFlag',a[4]],['synAck',a[6]]]);break;
   case 3:e.user={nickname:a[2]};e.payload=o([['quitType',n(a[0])],['adminKickCount',n(a[1])],['nickname',a[2]],['bannedRoomBjId',a[3]],['bannedRoomBjNickname',a[4]]]);break;
-  case 4:e.payload={changeType:a[0],rawUsers:a,userIds:a.filter((_,i)=>i%2===0).filter(Boolean)};break;
+  case 4:{const users=userList(a.slice(1));e.payload={changeType:a[0],rawUsers:a,users,userIds:users.map(u=>u.id)};break}
   case 5:e.message=a[0];e.user={id:a[1],nickname:a[5],flags:a[6],subscriptionMonth:a[7]};e.payload=o([['message',a[0]],['senderId',a[1]],['type',n(a[3])],['chatLang',n(a[4])],['senderNickname',a[5]],['senderFlag',a[6]],['subscriptionMonth',a[7]],['nicknameColor',a[8]],['nicknameColorDark',a[9]]]);break;
   case 8:e.user={id:a[0],nickname:a[7]};e.moderation={action:'mute',durationSeconds:n(a[2]),adminId:a[4]};e.payload=o([['userInfo',a[1]],['dumbCount',n(a[3])],['adminType',n(a[5])],['extraInfo',a[6]]]);break;
   case 9:e.message=a[0];e.user={id:a[1],nickname:a[4]};e.target={id:a[2],nickname:a[5]};e.payload=o([['type',n(a[3])],['flag',a[6]]]);break;

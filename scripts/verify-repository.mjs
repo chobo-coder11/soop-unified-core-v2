@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 const requiredFiles = [
   'src/index.ts',
   'src/config.ts',
+  'src/version.ts',
   'src/core/unified-service.ts',
   'src/core/broadcast-generation.ts',
   'src/core/broadcast-identity.ts',
@@ -24,6 +25,7 @@ const requiredFiles = [
   'src/server/errors.ts',
   'src/server/ws-hub.ts',
   'tests/packet.test.ts',
+  'tests/hardening.test.ts',
   'tests/normalize.test.ts',
   'tests/http-normalization.test.ts',
   'tests/broadcast-generation.test.ts',

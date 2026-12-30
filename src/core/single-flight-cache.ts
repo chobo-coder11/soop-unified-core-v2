@@ -9,10 +9,12 @@ export class SingleFlightCache<T>{
   const now=Date.now(),hit=this.cache.get(key);
   if(!bypass&&hit&&hit.expiresAt>now)return{value:hit.value,freshness:{state:'fresh',ageMs:Math.max(0,now-hit.storedAt)}};
   const active=this.inflight.get(key);if(active&&!bypass)return active;
-  const promise=loader().then(value=>{this.set(key,value);return{value,freshness:{state:'fresh' as const,ageMs:0}}}).catch(error=>{
+  const promise:Promise<CacheLoadResult<T>>=loader().then(value=>{
+    // A bypass load may have replaced this one; the older result must not overwrite the newer.
+    if(this.inflight.get(key)===promise)this.set(key,value);return{value,freshness:{state:'fresh' as const,ageMs:0}}}).catch(error=>{
     if(!bypass&&hit&&hit.staleUntil>now)return{value:hit.value,freshness:{state:'stale' as const,ageMs:Math.max(0,now-hit.storedAt),staleReason:error instanceof Error?error.message:String(error)}};
     throw error
-  }).finally(()=>this.inflight.delete(key));
+  }).finally(()=>{if(this.inflight.get(key)===promise)this.inflight.delete(key)});
   this.inflight.set(key,promise);return promise
  }
  async get(key:string,loader:()=>Promise<T>,bypass=false):Promise<T>{return(await this.getWithMeta(key,loader,bypass)).value}

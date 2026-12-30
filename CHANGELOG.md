@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Fixes, each covered by `tests/hardening.test.ts`:
+
+- Malformed request targets (`GET //`) or Host headers no longer crash the process; they get `400 invalid_request_target`.
+- Opcode 4 is decoded as `(id, nickname, flags)` triples. `payload.userIds` previously mixed in nicknames and flags; `payload.users` is new.
+- Pinning or re-acquiring a stream cancels its idle countdown, so the connection is no longer destroyed while in use.
+- Stopping a connection during the live lookup no longer leaks a socket.
+- Blocked or exhausted connections restart when a new subscriber, pin or write request asks for the stream.
+- Retry budgets are counted per failure kind, so offline polling no longer makes the first protocol error terminal.
+- Failed socket opens keep their real error and no longer emit a false `DISCONNECTED`.
+- Concurrent failures open a circuit once instead of escalating its cooldown for each request.
+- An older in-flight load can no longer overwrite a newer cache-bypassing one.
+- Upstream HTTP timeouts also cover the response body.
+- Chat and whisper text with control characters is rejected, preventing SOOP packet field injection.
+- WebSocket `resume` ahead of the server sequence (after a restart) returns `resume_unavailable`, and an interrupted resume reports its whole gap.
+- Rate limiting runs before API key checks, `limit` parameters are validated and `/v1/health` reports the package version.
+
 ## 2.6.0 Mission Accuracy Hardened
 
 - Reworked opcode 121 as a mission envelope instead of a challenge-only event.

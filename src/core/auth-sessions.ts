@@ -43,6 +43,7 @@ export class AuthSessionManager {
   private async connection(session:Session,streamerId:string){
     let conn=session.connections.get(streamerId);
     if(!conn){conn=new NativeChatConnection(streamerId,this.http,{maxBackoffMs:this.cfg.chatMaxBackoffMs,allowInsecureTls:this.cfg.allowInsecureTls,pingIntervalMs:this.cfg.chatPingIntervalMs,livenessTimeoutMs:this.cfg.chatLivenessTimeoutMs,joinTimeoutMs:this.cfg.chatJoinTimeoutMs,offlinePollMs:this.cfg.chatOfflinePollMs,cookie:session.cookie});session.connections.set(streamerId,conn);await conn.start()}
+    else await conn.restartIfTerminal();
     await conn.waitUntilEntered();return conn;
   }
 

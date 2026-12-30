@@ -116,6 +116,16 @@ donation
 
 Opcode `125` settlement JSON은 보존하지만, 확인되지 않은 discriminator를 만들어 도전/대결 settlement로 추측 분류하지 않습니다.
 
+## Chat user join/leave — opcode 4
+
+`CHAT_USER` payload:
+
+```json
+{"changeType":"1","userIds":["alice"],"users":[{"id":"alice","nickname":"앨리스","flags":"0"}]}
+```
+
+같은 계정의 중복 접속에 붙는 `(2)` 같은 ID 접미사는 제거합니다. 원본 필드는 `rawUsers`에 그대로 있습니다.
+
 ## Connection pinning
 
 - `POST /v1/streams/{streamerId}` — subscriber가 없어도 연결 유지

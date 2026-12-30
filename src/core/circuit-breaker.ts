@@ -76,6 +76,8 @@ export class CircuitBreaker {
     this.h.latencyMs = latencyMs;
     this.h.lastFailureAt = new Date().toISOString();
     this.h.lastError = error instanceof Error ? error.message : String(error);
+    // Requests already in flight when the circuit opened must not escalate the cooldown again.
+    if(this.h.state==='open')return;
     const wasHalfOpen=this.h.state==='half-open';
     this.halfOpenTrialInFlight=false;
     if (wasHalfOpen||this.h.consecutiveFailures >= this.threshold) this.open(error,latencyMs);
